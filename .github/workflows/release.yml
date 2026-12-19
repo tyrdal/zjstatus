@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*.*.*"
+      - "tyr-*"
   workflow_dispatch:
 
 permissions:
