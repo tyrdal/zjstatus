@@ -1,6 +1,11 @@
 [tools]
 rust = "stable"
 
+[env]
+# A global RUSTFLAGS (e.g. "-C linker=clang -C link-arg=-fuse-ld=mold") breaks
+# the wasm build: wasm32-wasip1 has to be linked by rust-lld, not clang/mold.
+RUSTFLAGS = ""
+
 [tasks.build]
 run = "cargo build --target=wasm32-wasip1"
 
