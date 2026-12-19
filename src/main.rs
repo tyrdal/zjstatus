@@ -142,8 +142,11 @@ impl ZellijPlugin for State {
             PermissionType::MessageAndLaunchOtherPlugins,
         ]);
 
-        set_selectable(false);
+        // Stay selectable until the permissions are granted: the permission
+        // prompt is drawn in this plugin's pane, and an unselectable pane can
+        // never get focus, so the prompt could not be answered.
         subscribe(&[
+            EventType::PermissionRequestResult,
             EventType::ModeUpdate,
             EventType::SessionUpdate,
             EventType::Timer,
@@ -159,6 +162,13 @@ impl ZellijPlugin for State {
     fn update(&mut self, event: Event) -> bool {
         let mut should_render = !self.initialized;
         match event {
+            // Also sent at startup when the permissions are already cached.
+            // Hints piped before this point were dropped, so resend them.
+            Event::PermissionRequestResult(PermissionStatus::Granted) => {
+                set_selectable(false);
+                self.schedule_resends(STARTUP_RESENDS);
+                should_render = true;
+            }
             Event::Timer(_) => {
                 self.timer_running = false;
                 if self.resends_left > 0 {
